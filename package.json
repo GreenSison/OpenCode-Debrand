@@ -7,11 +7,11 @@
   "author": "Sundree (https://github.com/GreenSison)",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/GreenSison/opencode-debrand.git"
+    "url": "git+https://github.com/GreenSison/OpenCode-Debrand.git"
   },
-  "homepage": "https://github.com/GreenSison/opencode-debrand#readme",
+  "homepage": "https://github.com/GreenSison/OpenCode-Debrand#readme",
   "bugs": {
-    "url": "https://github.com/GreenSison/opencode-debrand/issues"
+    "url": "https://github.com/GreenSison/OpenCode-Debrand/issues"
   },
   "publishConfig": {
     "access": "public"

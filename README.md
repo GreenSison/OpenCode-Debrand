@@ -1,6 +1,6 @@
 # opencode-debrand
 
-[![CI](https://github.com/GreenSison/opencode-debrand/actions/workflows/ci.yml/badge.svg)](https://github.com/GreenSison/opencode-debrand/actions/workflows/ci.yml)
+[![CI](https://github.com/GreenSison/OpenCode-Debrand/actions/workflows/ci.yml/badge.svg)](https://github.com/GreenSison/OpenCode-Debrand/actions/workflows/ci.yml)
 
 OpenCode TUI debranding plugin. It removes OpenCode branding from the terminal
 UI and hides model/agent identity where configured.
