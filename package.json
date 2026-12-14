@@ -1,25 +1,30 @@
 {
-  "name": "opencode-hide-model-footer",
-  "version": "0.1.0",
-  "description": "OpenCode TUI plugin that hides the composer model/provider metadata row.",
+  "name": "opencode-debrand",
+  "version": "0.1.1",
+  "description": "OpenCode TUI debranding plugin: custom home wordmark, model labels, and version hides.",
   "type": "module",
   "license": "MIT",
   "author": "Sundree (https://github.com/GreenSison)",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/GreenSison/OpenCode-Hide-Model-Footer.git"
+    "url": "git+https://github.com/GreenSison/opencode-debrand.git"
   },
-  "homepage": "https://github.com/GreenSison/OpenCode-Hide-Model-Footer#readme",
+  "homepage": "https://github.com/GreenSison/opencode-debrand#readme",
   "bugs": {
-    "url": "https://github.com/GreenSison/OpenCode-Hide-Model-Footer/issues"
+    "url": "https://github.com/GreenSison/opencode-debrand/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "keywords": [
     "opencode",
     "opencode-plugin",
     "tui",
-    "footer",
+    "branding",
+    "logo",
+    "debrand",
     "model",
-    "composer"
+    "privacy"
   ],
   "exports": {
     ".": "./index.ts",
@@ -28,6 +33,7 @@
   "files": [
     "index.ts",
     "tui.ts",
+    "footer.ts",
     "README.md",
     "LICENSE"
   ],
@@ -40,11 +46,13 @@
     "@opencode/plugin": "^2.1.4"
   },
   "peerDependencies": {
-    "@opentui/core": ">=0.6.8"
+    "@opentui/core": ">=0.6.8",
+    "solid-js": ">=1.9.0"
   },
   "devDependencies": {
     "@opentui/core": "^0.7.0",
     "@types/node": "^26.6.5",
+    "solid-js": "^1.9.18",
     "typescript": "^7.0.2"
   }
 }

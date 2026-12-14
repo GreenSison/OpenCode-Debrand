@@ -1,120 +1,139 @@
-# opencode-hide-model-footer
+# opencode-debrand
 
-[![CI](https://github.com/GreenSison/OpenCode-Hide-Model-Footer/actions/workflows/ci.yml/badge.svg)](https://github.com/GreenSison/OpenCode-Hide-Model-Footer/actions/workflows/ci.yml)
+[![CI](https://github.com/GreenSison/opencode-debrand/actions/workflows/ci.yml/badge.svg)](https://github.com/GreenSison/opencode-debrand/actions/workflows/ci.yml)
 
-An OpenCode TUI plugin that hides the composer metadata row:
+OpenCode TUI debranding plugin. It removes OpenCode branding from the terminal
+UI and hides model/agent identity where configured.
 
-```text
-┌──────────────────────────────────────────────────────────────┐
-│ Ask anything...                                              │
-│                                                              │
-│ Build · DeepSeek 4.1 Flash · OpenCode Go                      │  ← hidden
-└──────────────────────────────────────────────────────────────┘
-```
+## Features
 
-After installing, the prompt keeps its input and context/usage footer, but the
-`agent · model · provider` line inside the composer is removed.
+- Replaces the home wordmark with **ClosedNuke** in the OpenCode 4x5 lowercase
+  block font.
+- Hides the home footer version.
+- Hides the composer metadata row (`agent · model · provider`).
+- Hides the agent and model in assistant turn footers, keeping the elapsed time
+  and tok/s; the elapsed time is bold and uses the theme's base color.
+- Every feature can be enabled or disabled independently.
 
-## Why
-
-OpenCode has no `cli.json` setting for this row. The footer settings that do
-exist cover other surfaces:
-
-- `mini.footer` only applies to `opencode mini`.
-- `session.tps` only hides tok/s in assistant message footers.
-
-This plugin fills that gap. It is deliberately small and has no UI of its own.
+This replaces the legacy `opencode-hide-model-footer` plugin.
 
 ## Install
 
-### From GitHub
+After publication:
 
 ```bash
-opencode plugin add github:GreenSison/OpenCode-Hide-Model-Footer
+opencode plugin add opencode-debrand
 ```
 
-### From npm
+For local development, copy this directory into the OpenCode global plugin
+directory:
 
-After the first npm release:
-
-```bash
-opencode plugin add opencode-hide-model-footer
+```text
+~/.config/opencode/plugins/opencode-debrand/
+  index.ts
+  tui.ts
+  footer.ts
 ```
 
-The package exposes both a server entrypoint and a `./tui` entrypoint. OpenCode
-loads the TUI half automatically, so you do not need to add it to `cli.json` as
-well.
-
-Restart the TUI, or run `/reload` if it is already open.
-
-### Manual install
-
-Clone the repository into the global plugin directory:
-
-```bash
-git clone https://github.com/GreenSison/OpenCode-Hide-Model-Footer \
-  ~/.config/opencode/plugins/opencode-hide-model-footer
-```
-
-OpenCode discovers `index.ts` and `tui.ts` there automatically.
+Then reload the TUI (`/reload`) or restart OpenCode.
 
 ## Options
 
-No options are required. To tune it, use the object form in `opencode.json(c)`:
-
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
-  "plugins": [
-    {
-      "package": "opencode-hide-model-footer",
-      "options": {
-        // Default: true. Set false to disable without uninstalling.
-        "enabled": true,
-        // Default: 250 ms. How often to look for a remounted prompt.
-        "interval": 250,
-        // Default: false. Writes discovery details to the OS temp directory.
-        "debug": false
-      }
-    }
-  ]
+  "package": "opencode-debrand",
+  "options": {
+    // Default: true
+    "enabled": true,
+    // "custom" = ClosedNuke, "hidden" = no logo, "original" = OpenCode logo.
+    // Default: "custom"
+    "logo": "custom",
+    // Default: true
+    "homeVersion": true,
+    // Legacy alias for homeVersion.
+    "version": true,
+    // Hide the composer metadata row. Default: true
+    "composer": true,
+    // Hide agent/model in assistant turn footers. Default: true
+    "assistant": true,
+    // Default: false. Writes discovery details to the OS temp directory.
+    "debug": false,
+    // Default: 100 ms. Scan interval.
+    "interval": 100
+  }
 }
 ```
 
-With `debug: true`, look for `opencode-hide-model-footer.log` in your OS temp
-directory (`%TEMP%` on Windows, `$TMPDIR` on macOS/Linux).
+Examples:
+
+```jsonc
+// Only hide model/agent labels, leave OpenCode branding alone
+{
+  "logo": "original",
+  "homeVersion": false,
+  "composer": true,
+  "assistant": true
+}
+```
+
+```jsonc
+// Only replace the logo and version
+{
+  "logo": "custom",
+  "homeVersion": true,
+  "composer": false,
+  "assistant": false
+}
+```
 
 ## How it works
 
-OpenCode renders the metadata row as the sibling immediately after the prompt's
-textarea. The plugin walks the renderer tree, finds textareas, and hides the
-adjacent box that matches that row: one cell of top padding and `flexShrink: 0`,
-with a single-child fallback for layout changes.
+- **Home wordmark:** finds the home logo box from the prompt textarea and the
+  `height=3` / `height=1` spacers, verifies that the box actually draws block
+  glyphs, hides the original children, and injects a custom
+  `BoxRenderable`/`TextRenderable` wordmark. The render context is
+  `context.renderer.root.ctx`.
+- **Composer row:** finds the box immediately after the prompt textarea that
+  has one cell of top padding and `flexShrink: 0`, then hides it only when its
+  text names the current agent or model.
+- **Assistant footer:** rewrites the footer text, dropping agent/model while
+  keeping duration and tok/s; duration is bold and accent-colored. It only
+  rewrites a short single-line footer that starts with a known agent name and
+  has 2-5 ` · ` parts.
+- **Home version:** hides the text matching `context.app.version`.
 
-The row is hidden, not removed, so the plugin can restore it when disabled. It
-also stops scanning once the row is hidden, which keeps idle CPU usage
-negligible.
+### Safety guards
+
+Every hide and rewrite is gated so a layout change cannot blank a message:
+
+- Nothing inside a Markdown/Code renderable is ever touched, so assistant prose,
+  reasoning, and tool output keep their text. This fixes blank replies that
+  still drew list markers.
+- The composer row is verified by its live agent/model text, not layout shape
+  alone.
+- The home wordmark box is verified by its block glyphs before children are
+  hidden, so a shared container can never be hidden.
+
+Set `OPENCODE_DEBRAND_DEBUG=1` (or `"debug": true`) to write every hide, rewrite,
+and rejected candidate (node class, id, text) to `%TEMP%/opencode-debrand.log`.
+
+The home logo can flash the original OpenCode mark for roughly one frame while
+the home screen mounts.
 
 ## Caveats
 
-- This uses host renderer internals. OpenCode does not expose the composer
-  metadata row as a plugin API, so a future release can change the layout and
-  break the plugin. If that happens, enable `debug` and open an issue with the
-  log.
-- Switching sessions or opening a new session may show the row for up to one
-  `interval` (250 ms by default) while the prompt remounts.
-- Only the composer row is hidden. Context usage, cost, and key hints in the
-  row below the composer are left alone.
+- Uses host renderer internals; a future OpenCode release can change the
+  layouts and break the hides.
+- The logo replacement is unsupported; if OpenCode changes the home layout,
+  the wordmark may not appear.
+- The assistant footer rewrite assumes the footer shape
+  `Agent · Model · duration · tok/s`; narrow terminal layouts can drop fields.
+- VS Code terminal naming/icon setup is separate and not part of this plugin.
 
-## Development
+## Legacy package
 
-```bash
-npm install
-npm run typecheck
-```
-
-The plugin is plain TypeScript, no build step. OpenCode runs the `.ts`
-entrypoints directly with Bun.
+`opencode-hide-model-footer` is now legacy. Its features are included here.
+Install `opencode-debrand` instead.
 
 ## License
 
