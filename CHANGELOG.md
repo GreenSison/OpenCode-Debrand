@@ -14,6 +14,9 @@
 - `OPENCODE_DEBRAND_DEBUG=1` (or the `debug` option) logs every hide/rewrite and
   the rejected candidates to `%TEMP%\opencode-debrand.log`.
 - Hardened against OpenTUI 0.9 / OpenCode 2.5 layout changes.
+- Repository renamed from `OpenCode-Hide-Model-Footer` to `OpenCode-Debrand`;
+  old URLs redirect. README badge and package metadata use the new name. The
+  plugin id and npm package name are unchanged.
 
 ## [0.1.0] - 2026-10-30
 
